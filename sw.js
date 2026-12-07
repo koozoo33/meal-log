@@ -1,5 +1,5 @@
 // オフラインでも起動できるようにするためのキャッシュ
-var V = 'meal-log-v1';
+var V = 'meal-log-v2';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

@@ -11,38 +11,45 @@
 <link rel="manifest" href="manifest.json">
 <title>食事きろく</title>
 <style>
-:root{--bg:#f5f1ea;--card:#fff;--ink:#2a2622;--muted:#8a8178;--line:#e8e1d6;--accent:#c8552b;--accent2:#3f7d6e}
+:root{--bg:#f5f1ea;--card:#fff;--ink:#2a2622;--muted:#8a8178;--line:#e8e1d6;--accent:#c8552b;--accent2:#3f7d6e;--drink:#7a5aa6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;-webkit-text-size-adjust:100%}
 body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer}
-input{font:inherit;font-size:16px}
+input,textarea{font:inherit;font-size:16px}
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 4px) 4px 4px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .nav{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--accent)}
 .datebox{text-align:center;flex:1}
 #dateLabel{font-size:19px;font-weight:700}
-#dateYear{font-size:12px;color:var(--muted)}
-#todayBtn{border:1px solid var(--accent);color:var(--accent);background:none;border-radius:14px;padding:2px 10px;font-size:12px;margin-left:6px}
+.subline{font-size:12px;color:var(--muted)}
+#todayBtn{border:1px solid var(--accent);color:var(--accent);background:none;border-radius:14px;padding:1px 9px;font-size:12px;margin-left:6px}
+#syncState{margin-left:6px}
+#syncState.err{color:#c0392b}
+.ptitle{font-size:18px;font-weight:700;padding:10px 0}
 main{padding:10px}
 .card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .wrow{display:flex;align-items:center}
 .wrow label{font-weight:700;width:48px}
 #weight{width:96px;font-size:22px;font-weight:700;text-align:right;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fbf9f5}
-.unit{margin-left:6px;color:var(--muted)}
+.unit{margin-left:6px;color:var(--muted);font-size:14px}
 #wdiff{font-size:12px;color:var(--muted);margin-top:6px}
-.sum{display:flex;justify-content:space-around;text-align:center}
-.sum b{font-size:20px}
+.sum{display:flex;text-align:center}
+.sum div{flex:1}
+.sum b{font-size:19px}
 .sum small{display:block;color:var(--muted);font-size:11px}
+.sum .over{color:#c0392b}
 .slothead{display:flex;align-items:center}
-.slothead h2{margin:0;font-size:17px;width:44px}
+.slothead h2{margin:0 8px 0 0;font-size:17px;min-width:36px}
 .slotsum{flex:1;color:var(--muted);font-size:13px}
 .add{border:0;background:var(--accent);color:#fff;border-radius:16px;padding:6px 12px;font-size:14px}
+.add.dr{background:var(--drink)}
 .empty{color:#bbb;font-size:13px;margin:8px 0 0}
 .item{display:grid;grid-template-columns:1fr auto;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0 7px;margin-top:6px}
 .iname{font-size:16px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ival{font-size:14px;color:var(--accent);font-weight:600;margin-left:6px}
+.ival{font-size:14px;color:var(--accent);font-weight:600;margin-left:6px;text-align:right}
+.ival.dr{color:var(--drink)}
 .isub{margin-top:2px;font-size:12px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ival2{font-size:12px;color:var(--muted);margin-left:6px}
+.ival2{font-size:12px;color:var(--muted);margin-left:6px;text-align:right}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fffdf9;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 .tabs button{flex:1;border:0;background:none;height:54px;font-size:12px;color:var(--muted)}
 .tabs button span{display:block;font-size:20px}
@@ -53,15 +60,16 @@ main{padding:10px}
 .seg button+button{border-left:1px solid var(--accent)}
 .seg button.on{background:var(--accent);color:#fff}
 canvas{width:100%;display:block}
-#wChart{height:210px}#kChart{height:150px}
+#wChart{height:200px}#kChart,#aChart{height:140px}
 h3{margin:0 0 8px;font-size:15px}
 .stats{display:flex;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .stats div{width:50%;padding:3px 0}.stats b{color:var(--ink);font-size:15px}
 .btn{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;margin-top:8px;font-size:15px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .btn.danger{color:#c0392b}
 .note{font-size:12px;color:var(--muted);line-height:1.6}
 /* sheet */
-#sheet{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:20;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:20;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sheet.open{display:block}
 .shead{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 4px 4px;border-bottom:1px solid var(--line);z-index:2}
 .shead button{border:0;background:none;font-size:16px;padding:10px;color:var(--accent)}
@@ -69,12 +77,21 @@ h3{margin:0 0 8px;font-size:15px}
 .shead h2{flex:1;text-align:center;font-size:16px;margin:0}
 .form{padding:10px 12px 40px}
 .f{margin-bottom:12px}
-.f label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.f>label,.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .f input{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff}
-.two{display:flex}.two .f{flex:1}.two .f+.f{margin-left:10px}
+.two{display:flex}.two .f{flex:1;min-width:0}.two .f+.f{margin-left:10px}
 .chips{display:flex;flex-wrap:wrap;margin-top:6px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px;font-size:13px;margin:0 6px 6px 0}
 .chip.hist{border-color:var(--accent2);color:var(--accent2)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#drinkForm .chip.on{background:var(--drink);border-color:var(--drink)}
+#drinkForm .chip.hist{border-color:var(--drink);color:var(--drink)}
+.est{font-size:12px;color:var(--accent2);margin-top:6px;line-height:1.5}
+.stepper{display:flex;align-items:center}
+.stepper button{width:48px;height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:22px;color:var(--drink)}
+.stepper b{width:70px;text-align:center;font-size:24px}
+.calc{background:#f1ecf7;color:var(--drink);border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px;line-height:1.6}
+.calc b{font-size:18px}
 #delBtn{margin-top:20px}
 </style>
 </head>
@@ -83,7 +100,7 @@ h3{margin:0 0 8px;font-size:15px}
 <div id="pRec" class="page on">
   <header class="top">
     <button class="nav" id="prevDay" aria-label="前の日">‹</button>
-    <div class="datebox"><div id="dateLabel"></div><div><span id="dateYear"></span><button id="todayBtn">今日</button></div></div>
+    <div class="datebox"><div id="dateLabel"></div><div class="subline"><span id="dateYear"></span><button id="todayBtn">今日</button><span id="syncState"></span></div></div>
     <button class="nav" id="nextDay" aria-label="次の日">›</button>
   </header>
   <main id="recMain">
@@ -94,39 +111,51 @@ h3{margin:0 0 8px;font-size:15px}
     <div class="card sum">
       <div><b id="totalKcal">0</b><small>kcal</small></div>
       <div><b>¥<span id="totalYen">0</span></b><small>食費</small></div>
+      <div><b id="totalAlc">0</b><small>純アルコール g</small></div>
     </div>
     <div id="slots"></div>
   </main>
 </div>
 
 <div id="pGraph" class="page">
-  <header class="top"><div class="datebox"><div id="dateLabel2" style="font-size:18px;font-weight:700;padding:10px 0">グラフ</div></div></header>
+  <header class="top"><div class="datebox"><div class="ptitle">グラフ</div></div></header>
   <main>
     <div class="seg" id="rangeSeg" style="margin-bottom:10px">
       <button data-r="14">2週</button><button data-r="30" class="on">1ヶ月</button><button data-r="90">3ヶ月</button><button data-r="365">1年</button><button data-r="0">全部</button>
     </div>
     <div class="card"><h3>体重 (kg)</h3><canvas id="wChart"></canvas><div class="stats" id="wStats"></div></div>
     <div class="card"><h3>1日のカロリー (kcal)</h3><canvas id="kChart"></canvas><div class="stats" id="kStats"></div></div>
+    <div class="card"><h3>純アルコール (g/日)</h3><canvas id="aChart"></canvas><div class="stats" id="aStats"></div>
+      <p class="note">点線は1日20g（ビール中瓶1本程度・厚生労働省の「節度ある適度な飲酒」の目安）。</p></div>
   </main>
 </div>
 
 <div id="pSet" class="page">
-  <header class="top"><div class="datebox"><div style="font-size:18px;font-weight:700;padding:10px 0">設定</div></div></header>
+  <header class="top"><div class="datebox"><div class="ptitle">設定</div></div></header>
   <main>
     <div class="card">
-      <h3>目標体重</h3>
-      <div class="wrow"><input id="goal" type="text" inputmode="decimal" placeholder="未設定" style="width:96px;font-size:18px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:4px 8px"><span class="unit">kg（グラフに点線で表示）</span></div>
+      <h3>サーバー連携（Googleスプレッドシート）</h3>
+      <div class="f"><label>サーバーURL（…/exec）</label><input id="cfgUrl" type="url" autocomplete="off" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div class="f"><label>合言葉</label><input id="cfgToken" type="text" autocomplete="off" autocapitalize="off"></div>
+      <button class="btn pri" id="cfgSave">保存して同期</button>
+      <p class="note" id="cfgStatus"></p>
+      <button class="btn" id="codeCopy">連携コードをコピー（他の端末用）</button>
+      <button class="btn" id="codePaste">連携コードを貼り付けて設定</button>
+      <p class="note">PCで設定したら「連携コードをコピー」→ メールやLINEでiPhoneに送り、iPhoneのアプリで「貼り付けて設定」すると楽です。</p>
     </div>
     <div class="card">
-      <h3>バックアップ</h3>
-      <p class="note">記録はこのiPhoneの中だけに保存されます。機種変更やSafariのデータ消去に備えて、ときどき書き出しておいてください。</p>
+      <h3>目標体重</h3>
+      <div class="wrow"><input id="goal" type="text" inputmode="decimal" placeholder="未設定" style="width:96px;font-size:18px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:4px 8px"><span class="unit">kg（グラフに点線）</span></div>
+    </div>
+    <div class="card">
+      <h3>ファイル</h3>
       <button class="btn" id="expJson">バックアップを書き出す（JSON）</button>
       <button class="btn" id="impBtn">バックアップから読み込む</button>
       <input type="file" id="impFile" accept=".json,application/json,text/plain" style="display:none">
       <button class="btn" id="expCsv">表計算用に書き出す（CSV）</button>
     </div>
     <div class="card">
-      <button class="btn danger" id="wipe">すべてのデータを削除</button>
+      <button class="btn danger" id="wipe">この端末の記録を消す</button>
       <p class="note" id="info" style="margin-top:10px"></p>
     </div>
   </main>
@@ -141,17 +170,41 @@ h3{margin:0 0 8px;font-size:15px}
 <div id="sheet">
   <div class="shead"><button id="cancelBtn">キャンセル</button><h2 id="sheetTitle">追加</h2><button id="saveBtn">保存</button></div>
   <div class="form">
-    <div class="seg" id="slotSeg" style="margin-bottom:12px">
-      <button data-s="b">朝</button><button data-s="l">昼</button><button data-s="d">夜</button><button data-s="s">間食</button>
+    <div id="foodForm">
+      <div class="seg" id="slotSeg" style="margin-bottom:12px">
+        <button data-s="朝">朝</button><button data-s="昼">昼</button><button data-s="夜">夜</button><button data-s="間食">間食</button>
+      </div>
+      <div class="f"><label>食べたもの <span style="color:#bbb">（複数は「、」で区切る）</span></label><input id="fName" list="dlName" autocomplete="off" placeholder="例：日替わり定食、味噌汁">
+        <div class="chips" id="histChips"></div></div>
+      <div class="f"><label>量</label><div class="chips" id="qtyChips"></div></div>
+      <div class="two">
+        <div class="f"><label>カロリー（kcal）</label><input id="fKcal" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="自動"></div>
+        <div class="f"><label>価格（円）</label><input id="fPrice" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="est" id="est" style="margin:-6px 0 12px"></div>
+      <div class="f"><label>場所</label><input id="fPlace" list="dlPlace" autocomplete="off" placeholder="例：自宅">
+        <div class="chips" id="placeChips"></div></div>
+      <div class="f"><label>店名</label><input id="fShop" list="dlShop" autocomplete="off" placeholder="例：〇〇食堂"></div>
     </div>
-    <div class="f"><label>食べたもの</label><input id="fName" list="dlName" autocomplete="off" placeholder="例：日替わり定食">
-      <div class="chips" id="histChips"></div></div>
-    <div class="f"><label>場所</label><input id="fPlace" list="dlPlace" autocomplete="off" placeholder="例：自宅">
-      <div class="chips" id="placeChips"></div></div>
-    <div class="f"><label>店名</label><input id="fShop" list="dlShop" autocomplete="off" placeholder="例：〇〇食堂"></div>
-    <div class="two">
-      <div class="f"><label>価格（円）</label><input id="fPrice" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></div>
-      <div class="f"><label>カロリー（kcal）</label><input id="fKcal" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0"></div>
+    <div id="drinkForm">
+      <div class="chips" id="dHist"></div>
+      <span class="lbl">お酒</span><div class="chips" id="dTypesA"></div>
+      <span class="lbl">ソフトドリンク</span><div class="chips" id="dTypesS"></div>
+      <div id="dDetail">
+        <span class="lbl" style="margin-top:6px">1杯の量</span><div class="chips" id="dSizes"></div>
+        <div class="two">
+          <div class="f"><label>容量（ml/杯）</label><input id="dMl" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
+          <div class="f"><label>度数（%）</label><input id="dAbv" type="text" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="f"><span class="lbl">杯数</span>
+          <div class="stepper"><button id="cupMinus">−</button><b id="cupVal">1</b><button id="cupPlus">＋</button><span class="unit">杯</span></div></div>
+        <div class="calc" id="dCalc"></div>
+        <div class="two">
+          <div class="f"><label>場所</label><input id="dPlace" list="dlPlace" autocomplete="off" placeholder="例：居酒屋"></div>
+          <div class="f"><label>価格（円・合計）</label><input id="dPrice" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
+        </div>
+        <div class="f"><label>店名</label><input id="dShop" list="dlShop" autocomplete="off"></div>
+      </div>
     </div>
     <button class="btn danger" id="delBtn">この記録を削除</button>
   </div>
@@ -161,12 +214,67 @@ h3{margin:0 0 8px;font-size:15px}
 <script>
 (function(){
 'use strict';
-var KEY='mealLog_v1', VER='1.0';
-var SLOTS=[['b','朝'],['l','昼'],['d','夜'],['s','間食']];
-var SLOTNAME={b:'朝',l:'昼',d:'夜',s:'間食'};
+var KEY='mealLog_v2',OLD='mealLog_v1',VER='2.0';
+var SLOTS=['朝','昼','夜','間食'];
 var PLACES=['自宅','職場','外食','テイクアウト','コンビニ'];
+var QTYS=[[0.5,'半分'],[0.8,'少なめ'],[1,'ふつう'],[1.5,'大盛り'],[2,'×2'],[3,'×3']];
 var WD=['日','月','火','水','木','金','土'];
-var db=load(), cur=todayStr(), editing=null, formSlot='b', range=30, hist={};
+
+/* 料理のカロリー目安（1人前・kcal） */
+var FOOD={
+'ご飯':240,'ごはん':240,'白米':240,'ライス':240,'玄米':230,'大盛りご飯':400,'おにぎり':180,'おむすび':180,'赤飯':300,
+'食パン':160,'トースト':200,'バタートースト':230,'ジャムトースト':230,'フレンチトースト':350,'クロワッサン':180,'ロールパン':95,'メロンパン':380,'あんパン':280,'カレーパン':320,'菓子パン':350,'調理パン':300,'サンドイッチ':350,'ミックスサンド':350,'カツサンド':500,'たまごサンド':350,'ホットドッグ':330,'ベーグル':250,
+'ハンバーガー':260,'チーズバーガー':310,'てりやきバーガー':480,'ビッグマック':525,'フィッシュバーガー':330,'ポテト':420,'フライドポテト':420,'ナゲット':270,
+'ラーメン':500,'醤油ラーメン':470,'しょうゆラーメン':470,'味噌ラーメン':550,'塩ラーメン':450,'とんこつラーメン':550,'豚骨ラーメン':550,'家系ラーメン':750,'二郎':1300,'つけ麺':650,'担々麺':650,'タンメン':500,'ちゃんぽん':680,'皿うどん':700,'まぜそば':750,'油そば':750,'冷やし中華':550,'焼きそば':550,'ソース焼きそば':550,
+'うどん':300,'かけうどん':300,'素うどん':300,'きつねうどん':400,'たぬきうどん':400,'天ぷらうどん':480,'肉うどん':480,'カレーうどん':530,'釜玉うどん':400,'ぶっかけうどん':350,'焼うどん':500,
+'そば':320,'かけそば':320,'ざるそば':300,'もりそば':300,'天ぷらそば':480,'天ざる':550,'月見そば':400,'きつねそば':420,'そうめん':350,'にゅうめん':300,
+'パスタ':600,'スパゲッティ':600,'ミートソース':600,'ボロネーゼ':650,'カルボナーラ':750,'ペペロンチーノ':550,'ナポリタン':650,'たらこパスタ':550,'明太子パスタ':550,'和風パスタ':550,'ジェノベーゼ':650,'ボンゴレ':500,'ピザ':500,'ラザニア':600,'グラタン':500,'ドリア':650,
+'牛丼':650,'牛丼大盛':900,'豚丼':700,'親子丼':700,'カツ丼':870,'かつ丼':870,'天丼':800,'海鮮丼':600,'鉄火丼':550,'ネギトロ丼':600,'中華丼':650,'うな丼':750,'うな重':800,'ローストビーフ丼':700,'ビビンバ':600,'ロコモコ':800,'他人丼':700,'麻婆丼':650,'天津飯':650,
+'カレー':750,'カレーライス':750,'カツカレー':1000,'ハヤシライス':700,'オムライス':750,'チャーハン':700,'炒飯':700,'ピラフ':550,'リゾット':450,'雑炊':250,'お茶漬け':250,
+'寿司':550,'握り寿司':550,'にぎり寿司':550,'回転寿司':600,'巻き寿司':350,'ちらし寿司':550,'いなり寿司':300,'手巻き寿司':350,
+'弁当':750,'幕の内弁当':750,'のり弁':700,'唐揚げ弁当':850,'からあげ弁当':850,'焼肉弁当':800,'生姜焼き弁当':800,'ハンバーグ弁当':850,'鮭弁当':650,'日の丸弁当':500,'駅弁':750,
+'定食':800,'日替わり定食':800,'日替わりランチ':800,'ランチ':800,'生姜焼き定食':850,'しょうが焼き定食':850,'唐揚げ定食':900,'からあげ定食':900,'とんかつ定食':1000,'ヒレカツ定食':850,'焼き魚定食':650,'焼魚定食':650,'さば味噌定食':750,'鯖の味噌煮定食':750,'ハンバーグ定食':900,'刺身定食':600,'エビフライ定食':900,'チキン南蛮定食':950,'野菜炒め定食':700,'餃子定食':800,'ミックスフライ定食':1000,
+'唐揚げ':350,'からあげ':350,'から揚げ':350,'生姜焼き':400,'しょうが焼き':400,'とんかつ':450,'トンカツ':450,'ヒレカツ':350,'チキンカツ':400,'ハンバーグ':450,'ステーキ':600,'焼肉':700,'焼き肉':700,'ローストビーフ':200,'しゃぶしゃぶ':500,'すき焼き':700,'鍋':400,'寄せ鍋':400,'もつ鍋':450,'キムチ鍋':450,'おでん':300,
+'焼き魚':200,'焼魚':200,'焼き鮭':150,'焼鮭':150,'鮭':150,'さば塩':300,'さばの塩焼き':300,'鯖の味噌煮':300,'さばの味噌煮':300,'さんま':300,'ぶり照り焼き':280,'刺身':150,'お造り':150,'煮魚':200,
+'餃子':350,'焼き餃子':350,'焼売':250,'シュウマイ':250,'春巻き':250,'麻婆豆腐':350,'回鍋肉':400,'ホイコーロー':400,'酢豚':450,'エビチリ':300,'八宝菜':300,'青椒肉絲':350,'チンジャオロース':350,'油淋鶏':450,'チキン南蛮':550,
+'天ぷら':400,'かき揚げ':350,'コロッケ':250,'メンチカツ':300,'エビフライ':250,'カキフライ':300,'串カツ':100,'串揚げ':100,'焼き鳥':90,'焼鳥':90,'つくね':100,'手羽先':120,'フライドチキン':250,'たこ焼き':400,'お好み焼き':700,'もんじゃ焼き':400,'広島焼き':800,
+'肉じゃが':300,'筑前煮':200,'きんぴら':100,'ひじき':80,'野菜炒め':300,'肉野菜炒め':350,'ゴーヤチャンプルー':300,'冷奴':90,'冷ややっこ':90,'湯豆腐':120,'納豆':100,'卵焼き':120,'だし巻き':100,'目玉焼き':100,'ゆで卵':80,'ゆでたまご':80,'卵':80,'たまご':80,'オムレツ':200,'スクランブルエッグ':180,'ウインナー':100,'ソーセージ':100,'ベーコン':100,'ハム':40,
+'味噌汁':40,'みそ汁':40,'豚汁':150,'スープ':80,'コーンスープ':120,'ポタージュ':120,'中華スープ':40,'わかめスープ':30,'けんちん汁':100,
+'サラダ':80,'グリーンサラダ':50,'ポテトサラダ':180,'ポテサラ':180,'シーザーサラダ':200,'マカロニサラダ':200,'春雨サラダ':120,'海藻サラダ':60,'サラダチキン':120,'おひたし':20,'ごま和え':70,'枝豆':70,'漬物':15,'キムチ':20,'冷しゃぶ':300,'もずく':10,'豆腐':80,
+'シリアル':260,'グラノーラ':300,'コーンフレーク':250,'ヨーグルト':70,'バナナ':90,'りんご':140,'みかん':45,'いちご':35,'キウイ':50,'ぶどう':70,'果物':80,'フルーツ':80,
+'カップ麺':350,'カップラーメン':350,'カップヌードル':350,'カップうどん':400,'どん兵衛':420,'カップ焼きそば':550,'UFO':550,'肉まん':250,'あんまん':280,
+'チョコ':280,'チョコレート':280,'ポテトチップス':330,'ポテチ':330,'クッキー':250,'ビスケット':200,'せんべい':100,'おかき':100,'柿の種':200,'ナッツ':180,'ミックスナッツ':180,'アイス':200,'アイスクリーム':200,'ソフトクリーム':200,'ケーキ':350,'ショートケーキ':350,'チーズケーキ':320,'モンブラン':350,'チョコケーキ':380,'シュークリーム':230,'エクレア':250,'ドーナツ':250,'大福':230,'団子':200,'だんご':200,'どら焼き':250,'たい焼き':230,'羊羹':170,'まんじゅう':150,'プリン':150,'ゼリー':80,'グミ':100,'ワッフル':200,'パンケーキ':450,'ホットケーキ':450,'クレープ':350,'和菓子':200,'お菓子':200,'スナック菓子':300,'プロテインバー':200,
+'つまみ':200,'おつまみ':200,'お通し':100,'冷奴セット':90,'刺し盛り':300,'チーズ':100,'生ハム':80,'ピザトースト':350,'ガーリックトースト':250,'アヒージョ':450,'フライ盛り合わせ':600,'焼き鳥盛り合わせ':500
+};
+/* 飲み物：a=度数%、k=kcal/100ml、s=1杯のサイズ */
+var DRINKS=[
+{n:'ビール',a:5,k:40,s:[[350,'缶'],[500,'ロング缶'],[400,'中ジョッキ'],[250,'グラス'],[500,'中瓶'],[633,'大瓶']]},
+{n:'発泡酒・新ジャンル',a:5,k:44,s:[[350,'缶'],[500,'ロング缶']]},
+{n:'ハイボール',a:7,k:40,s:[[350,'缶'],[500,'ロング缶'],[400,'ジョッキ']]},
+{n:'サワー・チューハイ',a:5,k:50,s:[[350,'缶'],[500,'ロング缶'],[400,'ジョッキ']]},
+{n:'ストロング系',a:9,k:60,s:[[350,'缶'],[500,'ロング缶']]},
+{n:'日本酒',a:15,k:107,s:[[180,'1合'],[90,'半合'],[120,'グラス'],[300,'2合']]},
+{n:'焼酎',a:25,k:146,s:[[60,'水割り'],[100,'ロック'],[180,'1合']]},
+{n:'ワイン',a:12,k:73,s:[[120,'グラス'],[375,'ハーフ'],[750,'ボトル']]},
+{n:'ウイスキー',a:40,k:234,s:[[30,'シングル'],[60,'ダブル']]},
+{n:'梅酒',a:12,k:156,s:[[90,'ロック'],[60,'水割り']]},
+{n:'カクテル',a:8,k:100,s:[[200,'グラス'],[350,'缶']]},
+{n:'その他のお酒',a:10,k:80,s:[[100,'']]},
+{n:'ノンアルビール',a:0,k:10,s:[[350,'缶']],soft:1},
+{n:'お茶・水',a:0,k:0,s:[[500,'ペット'],[200,'コップ']],soft:1},
+{n:'コーヒー',a:0,k:4,s:[[150,'カップ'],[350,'トール']],soft:1},
+{n:'カフェラテ',a:0,k:45,s:[[240,'ショート'],[350,'トール']],soft:1},
+{n:'紅茶',a:0,k:2,s:[[150,'カップ']],soft:1},
+{n:'ジュース',a:0,k:45,s:[[200,'コップ'],[350,'缶']],soft:1},
+{n:'炭酸飲料',a:0,k:45,s:[[350,'缶'],[500,'ペット']],soft:1},
+{n:'牛乳',a:0,k:67,s:[[200,'コップ']],soft:1},
+{n:'スポーツドリンク',a:0,k:25,s:[[500,'ペット']],soft:1},
+{n:'その他',a:0,k:30,s:[[200,'']],soft:1}
+];
+var DMAP={};DRINKS.forEach(function(d){DMAP[d.n]=d;});
+
+var db=load(),cur=todayStr(),editing=null,mode='food',fSlot='朝',range=30,hist={},qty=1,kcalAuto=true,dType=null,cups=1;
+var syncing=false,syncAgain=false,syncTimer=null,syncErr=null;
 
 function $(id){return document.getElementById(id);}
 function pad(n){return (n<10?'0':'')+n;}
@@ -176,167 +284,368 @@ function todayStr(){return ymd(new Date());}
 function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d);}
 function dayDiff(a,b){return Math.round((parse(b)-parse(a))/864e5);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function num(v){if(v==null)return null;v=String(v).trim().replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，円¥kcal\s]/gi,'');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;}
+function num(v){if(v==null)return null;v=String(v).trim().replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，円¥\s]|kcal/gi,'');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;}
 function fmt(n){return n==null?'':Math.round(n).toLocaleString('ja-JP');}
+function r1(n){return Math.round(n*10)/10;}
 function short(s){var d=parse(s);return (d.getMonth()+1)+'/'+d.getDate();}
-function sign(n){n=Math.round(n*10)/10;return (n>0?'+':n<0?'−':'±')+Math.abs(n).toFixed(1);}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function sign(n){n=r1(n);return (n>0?'+':n<0?'−':'±')+Math.abs(n).toFixed(1);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function kata(s){return String(s).replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60);});}
 
-function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&o.days)return o;}}catch(e){}return {days:{},goal:null};}
+/* ---------- 保存 ---------- */
+function load(){
+  var o=null;try{o=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!o||!o.recs)o={recs:{},cfg:{},since:0};
+  if(!o.cfg)o.cfg={};
+  if(!o.migrated){try{var old=JSON.parse(localStorage.getItem(OLD));if(old&&old.days)mergeIn(o,fromOld(old));}catch(e){}o.migrated=1;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  return o;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){alert('保存できませんでした（容量不足の可能性があります）');}}
-function day(s,create){var d=db.days[s];if(!d&&create)d=db.days[s]={weight:null,meals:[]};return d;}
-function cleanup(s){var d=db.days[s];if(d&&d.weight==null&&!d.meals.length)delete db.days[s];}
-function sortedDates(){return Object.keys(db.days).sort();}
-function prevWeight(s){var ks=sortedDates();for(var i=ks.length-1;i>=0;i--){if(ks[i]<s&&db.days[ks[i]].weight!=null)return {date:ks[i],w:db.days[ks[i]].weight};}return null;}
+function fromOld(old){
+  var now=Date.now(),n=0,out=[],SL={b:'朝',l:'昼',d:'夜',s:'間食'};
+  Object.keys(old.days).forEach(function(k){var d=old.days[k];
+    if(d.weight!=null)out.push({id:'w-'+k,type:'体重',date:k,weight:d.weight,c:now,u:now,del:0});
+    (d.meals||[]).forEach(function(m){out.push({id:m.id||uid(),type:'食事',date:k,slot:SL[m.slot]||m.slot||'朝',name:m.name||'',place:m.place||'',shop:m.shop||'',price:m.price,kcal:m.kcal,qty:1,c:now+(n++),u:now,del:0});});});
+  if(old.goal!=null)out.push({id:'goal',type:'設定',weight:old.goal,c:now,u:now,del:0});
+  return out;
+}
+function mergeIn(o,list){list.forEach(function(r){var l=o.recs[r.id];if(!l||Number(r.u)>Number(l.u)){r=norm(r);r._d=1;o.recs[r.id]=r;}});}
+var NUMF=['price','kcal','qty','ml','abv','cups','alc','weight','c','u','del'];
+function norm(r){var o={};for(var k in r){if(k==='sv')continue;var v=r[k];if(NUMF.indexOf(k)>=0)v=(v===''||v==null||isNaN(Number(v)))?null:Number(v);o[k]=v;}o.del=o.del?1:0;return o;}
+function put(r){var now=Date.now();if(!r.c)r.c=now;r.u=now;r.del=0;r._d=1;db.recs[r.id]=r;save();queueSync();}
+function remove(id){var r=db.recs[id];if(!r)return;r.del=1;r.u=Date.now();r._d=1;save();queueSync();}
+function live(){var a=[];for(var k in db.recs){var r=db.recs[k];if(!r.del)a.push(r);}return a;}
+function dayRecs(s){return live().filter(function(r){return r.date===s;}).sort(function(x,y){return (x.c||0)-(y.c||0);});}
+function goal(){var g=db.recs.goal;return g&&!g.del?g.weight:null;}
+
+/* ---------- 同期 ---------- */
+function dirty(){var a=[];for(var k in db.recs)if(db.recs[k]._d)a.push(db.recs[k]);return a;}
+function strip(r){var o={};for(var k in r)if(k!=='_d')o[k]=r[k];return o;}
+function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(false);},1200);updateStatus();}
+function syncNow(manual){
+  var c=db.cfg;
+  if(!c.url||!c.token){updateStatus();if(manual)alert('設定画面でサーバーURLと合言葉を入力してください');return;}
+  if(syncing){syncAgain=true;return;}
+  syncing=true;updateStatus();
+  var sent=dirty().map(strip);
+  fetch(c.url,{method:'POST',body:JSON.stringify({token:c.token,since:db.since||0,records:sent}),redirect:'follow'})
+  .then(function(r){return r.text();})
+  .then(function(t){
+    var res;try{res=JSON.parse(t);}catch(e){throw new Error('サーバーの応答を読めません（URLとデプロイ設定「アクセスできるユーザー：全員」を確認）');}
+    if(!res.ok)throw new Error(res.error||'サーバーエラー');
+    sent.forEach(function(s){var l=db.recs[s.id];if(l&&l.u===s.u)delete l._d;});
+    (res.records||[]).forEach(function(r){r=norm(r);var l=db.recs[r.id];
+      if(!l||r.u>l.u||(!l._d&&r.u>=l.u))db.recs[r.id]=r;});
+    db.since=res.now;db.lastSync=Date.now();syncErr=null;save();renderAll();
+    if(manual)alert('同期しました');
+  })
+  .catch(function(e){syncErr=(e&&e.message)||String(e);if(manual)alert('同期できませんでした：'+syncErr);})
+  .then(function(){syncing=false;updateStatus();if(syncAgain){syncAgain=false;syncNow(false);}});
+}
+function updateStatus(){
+  var el=$('syncState'),c=db.cfg,n=dirty().length,t;
+  el.className='';
+  if(!c.url||!c.token)t='';
+  else if(syncing)t='☁ 同期中…';
+  else if(syncErr){t='⚠ 未同期'+(n?n+'件':'');el.className='err';}
+  else if(n)t='☁ 送信待ち'+n+'件';
+  else t='☁ 同期済';
+  el.textContent=t;
+  var s=$('cfgStatus');
+  if(s){var d=db.lastSync?new Date(db.lastSync):null;
+    s.textContent=(!c.url||!c.token)?'未設定（この端末の中だけに保存中）':syncErr?'エラー：'+syncErr:(d?'最終同期 '+(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()):'まだ同期していません')+(n?' ・ 送信待ち'+n+'件':'');}
+}
 
 /* ---------- 記録画面 ---------- */
+function prevWeight(s){var best=null;live().forEach(function(r){if(r.type==='体重'&&r.date<s&&(!best||r.date>best.date))best=r;});return best;}
+function drinkDesc(r){return (r.ml?r.ml+'ml':'')+(r.cups!=null?' × '+r.cups+'杯':'');}
 function renderDay(){
   var d=parse(cur);
   $('dateLabel').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日('+WD[d.getDay()]+')';
   $('dateYear').textContent=d.getFullYear()+'年';
-  $('todayBtn').style.visibility=cur===todayStr()?'hidden':'visible';
-  var dd=day(cur)||{weight:null,meals:[]};
-  if(document.activeElement!==$('weight'))$('weight').value=dd.weight!=null?dd.weight:'';
+  $('todayBtn').style.display=cur===todayStr()?'none':'';
+  var all=dayRecs(cur),w=null;
+  all.forEach(function(r){if(r.type==='体重')w=r;});
+  if(document.activeElement!==$('weight'))$('weight').value=w?w.weight:'';
   var pw=prevWeight(cur);
-  $('wdiff').textContent=pw?(dd.weight!=null?'前回('+short(pw.date)+') '+pw.w+'kg から '+sign(dd.weight-pw.w)+' kg':'前回 '+pw.w+' kg（'+short(pw.date)+'）'):'';
-  var html='',tk=0,tp=0;
+  $('wdiff').textContent=pw?(w?'前回('+short(pw.date)+') '+pw.weight+'kg から '+sign(w.weight-pw.weight)+' kg':'前回 '+pw.weight+' kg（'+short(pw.date)+'）'):'';
+  var html='',tk=0,tp=0,ta=0;
+  function line(m,dr){
+    var sub=dr?[drinkDesc(m),m.shop,m.place]:[m.qty&&m.qty!==1?'×'+m.qty:'',m.shop,m.place];
+    var val=dr?(m.alc?r1(m.alc)+'g ・ ':'')+(m.kcal!=null?fmt(m.kcal)+'kcal':''):(m.kcal!=null?fmt(m.kcal)+' kcal':'');
+    return '<button class="item" data-id="'+esc(m.id)+'"><span class="iname">'+esc(m.name)+'</span><span class="ival'+(dr?' dr':'')+'">'+val+'</span><span class="isub">'+esc(sub.filter(Boolean).join(' ・ '))+'</span><span class="ival2">'+(m.price!=null?'¥'+fmt(m.price):'')+'</span></button>';
+  }
   SLOTS.forEach(function(sl){
-    var items=dd.meals.filter(function(m){return m.slot===sl[0];}),sk=0;
-    items.forEach(function(m){if(m.kcal!=null)sk+=m.kcal;if(m.price!=null)tp+=m.price;});
-    tk+=sk;
-    html+='<section class="card"><div class="slothead"><h2>'+sl[1]+'</h2><span class="slotsum">'+(sk?fmt(sk)+' kcal':'')+'</span><button class="add" data-slot="'+sl[0]+'">＋ 追加</button></div>';
-    if(!items.length&&sl[0]!=='s')html+='<p class="empty">まだ記録がありません</p>';
-    items.forEach(function(m){
-      var sub=[m.shop,m.place].filter(Boolean).join(' ・ ');
-      html+='<button class="item" data-id="'+m.id+'"><span class="iname">'+esc(m.name)+'</span><span class="ival">'+(m.kcal!=null?fmt(m.kcal)+' kcal':'')+'</span><span class="isub">'+esc(sub)+'</span><span class="ival2">'+(m.price!=null?'¥'+fmt(m.price):'')+'</span></button>';
-    });
+    var items=all.filter(function(m){return m.type==='食事'&&m.slot===sl;}),sk=0;
+    items.forEach(function(m){if(m.kcal!=null)sk+=m.kcal;if(m.price!=null)tp+=m.price;});tk+=sk;
+    html+='<section class="card"><div class="slothead"><h2>'+sl+'</h2><span class="slotsum">'+(sk?fmt(sk)+' kcal':'')+'</span><button class="add" data-slot="'+sl+'">＋ 追加</button></div>';
+    if(!items.length&&sl!=='間食')html+='<p class="empty">まだ記録がありません</p>';
+    items.forEach(function(m){html+=line(m,false);});
     html+='</section>';
   });
+  var drinks=all.filter(function(m){return m.type==='飲み物';}),dk=0,da=0;
+  drinks.forEach(function(m){if(m.kcal!=null)dk+=m.kcal;if(m.price!=null)tp+=m.price;if(m.alc)da+=m.alc;});tk+=dk;ta=da;
+  html+='<section class="card"><div class="slothead"><h2>飲み物</h2><span class="slotsum">'+(da?r1(da)+'g ・ ':'')+(dk?fmt(dk)+' kcal':'')+'</span><button class="add dr" data-drink="1">＋ 追加</button></div>';
+  if(!drinks.length)html+='<p class="empty">お酒・飲み物の記録はありません</p>';
+  drinks.forEach(function(m){html+=line(m,true);});
+  html+='</section>';
   $('slots').innerHTML=html;
   $('totalKcal').textContent=fmt(tk)||'0';
   $('totalYen').textContent=fmt(tp)||'0';
+  $('totalAlc').textContent=ta?r1(ta):'0';
+  $('totalAlc').className=ta>20?'over':'';
+  updateStatus();
 }
 function go(n){cur=addDays(cur,n);renderDay();}
 $('prevDay').onclick=function(){go(-1);};
 $('nextDay').onclick=function(){go(1);};
 $('todayBtn').onclick=function(){cur=todayStr();renderDay();};
-function saveWeight(){var v=num($('weight').value);var d=day(cur,true);if(d.weight===v)return;d.weight=v;cleanup(cur);save();renderDay();}
+function saveWeight(){
+  var v=num($('weight').value),id='w-'+cur,r=db.recs[id];
+  if(v==null){if(r&&!r.del)remove(id);}
+  else if(!r||r.del||r.weight!==v)put({id:id,type:'体重',date:cur,weight:v,c:r?r.c:0});
+  renderDay();
+}
 $('weight').addEventListener('change',saveWeight);
 $('weight').addEventListener('blur',saveWeight);
 $('weight').addEventListener('keydown',function(e){if(e.keyCode===13)this.blur();});
 $('slots').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.slot)openSheet(b.dataset.slot,null);
-  else if(b.dataset.id)openSheet(null,b.dataset.id);
+  if(b.dataset.slot)openSheet('food',b.dataset.slot,null);
+  else if(b.dataset.drink)openSheet('drink',null,null);
+  else if(b.dataset.id)openSheet(null,null,b.dataset.id);
 });
-/* 左右スワイプで日付移動 */
-(function(){var sx,sy,st;var el=$('recMain');
+(function(){var sx=null,sy,st,el=$('recMain');
   el.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();},{passive:true});
   el.addEventListener('touchend',function(e){if(sx==null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
     if(Math.abs(dx)>70&&Math.abs(dy)<40&&Date.now()-st<600)go(dx<0?1:-1);sx=null;},{passive:true});
 })();
 
-/* ---------- 入力シート ---------- */
+/* ---------- 入力シート共通 ---------- */
 function buildHist(){
   hist={};var places={},shops={};
-  sortedDates().forEach(function(k){db.days[k].meals.forEach(function(m){
-    var h=hist[m.name]||(hist[m.name]={n:0,slots:{}});h.n++;h.last=m;h.date=k;h.slots[m.slot]=(h.slots[m.slot]||0)+1;
+  live().sort(function(a,b){return (a.date+(a.c||0))<(b.date+(b.c||0))?-1:1;}).forEach(function(m){
     if(m.place)places[m.place]=1;if(m.shop)shops[m.shop]=1;
-  });});
+    if(m.type!=='食事'||!m.name)return;
+    var h=hist[m.name]||(hist[m.name]={n:0,slots:{}});h.n++;h.last=m;h.date=m.date;h.slots[m.slot]=(h.slots[m.slot]||0)+1;
+    if(m.kcal!=null)h.base=m.kcal/(m.qty||1);
+  });
   function opts(o){return Object.keys(o).map(function(x){return '<option value="'+esc(x)+'">';}).join('');}
   $('dlName').innerHTML=opts(hist);$('dlPlace').innerHTML=opts(places);$('dlShop').innerHTML=opts(shops);
 }
-function renderHistChips(){
-  var names=Object.keys(hist).sort(function(a,b){
-    var sa=hist[a].slots[formSlot]||0,sb=hist[b].slots[formSlot]||0;
-    if(sb!==sa)return sb-sa; if(hist[b].n!==hist[a].n)return hist[b].n-hist[a].n; return hist[b].date<hist[a].date?-1:1;
-  }).slice(0,8);
-  $('histChips').innerHTML=names.map(function(n){return '<button class="chip hist" data-n="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
-}
-function setSlot(s){formSlot=s;[].forEach.call($('slotSeg').children,function(b){b.classList.toggle('on',b.dataset.s===s);});renderHistChips();}
-function openSheet(slot,id){
-  editing=id;var m=null;
-  if(id){m=(day(cur)||{meals:[]}).meals.filter(function(x){return x.id===id;})[0];if(!m)return;slot=m.slot;}
-  buildHist();setSlot(slot||'b');
-  $('fName').value=m?m.name:'';$('fPlace').value=m?(m.place||''):'';$('fShop').value=m?(m.shop||''):'';
-  $('fPrice').value=m&&m.price!=null?m.price:'';$('fKcal').value=m&&m.kcal!=null?m.kcal:'';
+function openSheet(m,slot,id){
+  editing=id;var r=id?db.recs[id]:null;
+  if(id&&!r)return;
+  if(r)m=r.type==='飲み物'?'drink':'food';
+  mode=m;buildHist();
+  $('foodForm').style.display=m==='food'?'':'none';
+  $('drinkForm').style.display=m==='drink'?'':'none';
+  if(m==='food'){
+    setSlot(r?r.slot:(slot||'朝'));
+    $('fName').value=r?r.name:'';$('fPlace').value=r?(r.place||''):'';$('fShop').value=r?(r.shop||''):'';
+    $('fPrice').value=r&&r.price!=null?r.price:'';$('fKcal').value=r&&r.kcal!=null?r.kcal:'';
+    qty=r&&r.qty?r.qty:1;kcalAuto=!r||r.kcal==null;renderQty();updateEstimate();
+  }else{
+    renderDHist();
+    dType=r?r.dtype:null;cups=r&&r.cups!=null?r.cups:1;
+    $('dMl').value=r&&r.ml!=null?r.ml:'';$('dAbv').value=r&&r.abv!=null?r.abv:'';
+    $('dPlace').value=r?(r.place||''):'';$('dShop').value=r?(r.shop||''):'';$('dPrice').value=r&&r.price!=null?r.price:'';
+    renderDTypes();
+  }
   $('delBtn').style.display=id?'block':'none';
-  $('sheetTitle').textContent=(id?'編集':'追加')+'（'+short(cur)+'）';
+  $('sheetTitle').textContent=(m==='drink'?'飲み物':'食事')+(id?'を編集':'を追加')+'（'+short(cur)+'）';
   $('sheet').classList.add('open');$('sheet').scrollTop=0;
 }
 function closeSheet(){if(document.activeElement)document.activeElement.blur();$('sheet').classList.remove('open');}
+$('cancelBtn').onclick=closeSheet;
+$('saveBtn').onclick=function(){
+  var old=editing?db.recs[editing]:null,rec;
+  if(mode==='food'){
+    var name=$('fName').value.trim();
+    if(!name){alert('食べたものを入力してください');return;}
+    rec={id:editing||uid(),type:'食事',date:cur,slot:fSlot,name:name,place:$('fPlace').value.trim(),shop:$('fShop').value.trim(),price:num($('fPrice').value),kcal:num($('fKcal').value),qty:qty};
+  }else{
+    if(!dType){alert('飲み物の種類を選んでください');return;}
+    var c=dCalc();
+    rec={id:editing||uid(),type:'飲み物',date:cur,slot:'',name:dType,dtype:dType,ml:c.ml,abv:c.abv,cups:cups,alc:c.alc,kcal:c.kcal,place:$('dPlace').value.trim(),shop:$('dShop').value.trim(),price:num($('dPrice').value)};
+  }
+  rec.c=old?old.c:0;
+  put(rec);closeSheet();renderDay();
+};
+$('delBtn').onclick=function(){
+  if(!editing||!confirm('この記録を削除しますか？'))return;
+  remove(editing);closeSheet();renderDay();
+};
+
+/* ---------- 食事フォーム・カロリー推定 ---------- */
+var FOODK=Object.keys(FOOD).map(function(k){return [kata(k),FOOD[k],k];}).sort(function(a,b){return b[0].length-a[0].length;});
+function dictMatch(part){
+  var p=kata(part);if(!p)return null;
+  for(var i=0;i<FOODK.length;i++)if(p.indexOf(FOODK[i][0])>=0)return {k:FOODK[i][2],v:FOODK[i][1]};
+  if(p.length>=2){var best=null;FOODK.forEach(function(f){if(f[0].indexOf(p)>=0&&(!best||f[0].length<best[0].length))best=f;});if(best)return {k:best[2],v:best[1]};}
+  return null;
+}
+function estimate(name){
+  name=name.trim();if(!name)return null;
+  var h=hist[name];if(h&&h.base!=null)return {v:h.base,label:'前回の記録より'};
+  var parts=name.split(/[、，,・＋+＆&\/\s　]+/).filter(Boolean),sum=0,labels=[],miss=0;
+  parts.forEach(function(p){var m=dictMatch(p);if(m){sum+=m.v;labels.push(m.k+' '+m.v);}else miss++;});
+  if(!labels.length)return null;
+  return {v:sum,label:labels.join(' + ')+(miss?'／一部不明':'')};
+}
+function updateEstimate(){
+  var name=$('fName').value,e=estimate(name),el=$('est');
+  if(!name.trim()){el.textContent='';if(kcalAuto)$('fKcal').value='';return;}
+  if(!e){el.textContent='カロリー表にない料理です。わかれば手入力してください';if(kcalAuto)$('fKcal').value='';return;}
+  var v=Math.round(e.v*qty);
+  if(kcalAuto)$('fKcal').value=v;
+  el.textContent='推定 約'+v+'kcal（'+e.label+(qty!==1?' ×'+qty:'')+'）'+(kcalAuto?'':' ← タップで反映');
+}
+function setSlot(s){fSlot=s;[].forEach.call($('slotSeg').children,function(b){b.classList.toggle('on',b.dataset.s===s);});renderHistChips();}
+function renderHistChips(){
+  var names=Object.keys(hist).sort(function(a,b){
+    var sa=hist[a].slots[fSlot]||0,sb=hist[b].slots[fSlot]||0;
+    if(sb!==sa)return sb-sa;if(hist[b].n!==hist[a].n)return hist[b].n-hist[a].n;return hist[b].date<hist[a].date?-1:1;
+  }).slice(0,8);
+  $('histChips').innerHTML=names.map(function(n){return '<button class="chip hist" data-n="'+esc(n)+'">'+esc(n)+'</button>';}).join('');
+}
+function renderQty(){$('qtyChips').innerHTML=QTYS.map(function(q){return '<button class="chip'+(q[0]===qty?' on':'')+'" data-q="'+q[0]+'">'+q[1]+'</button>';}).join('');}
 function fillFrom(name,force){
   var h=hist[name];if(!h)return;var m=h.last;
   if(force||!$('fPlace').value)$('fPlace').value=m.place||'';
   if(force||!$('fShop').value)$('fShop').value=m.shop||'';
   if(force||!$('fPrice').value)$('fPrice').value=m.price!=null?m.price:'';
-  if(force||!$('fKcal').value)$('fKcal').value=m.kcal!=null?m.kcal:'';
+  if(force){qty=m.qty||1;kcalAuto=true;renderQty();}
 }
 $('slotSeg').onclick=function(e){var b=e.target.closest('button');if(b)setSlot(b.dataset.s);};
-$('histChips').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('fName').value=b.dataset.n;fillFrom(b.dataset.n,true);};
+$('histChips').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('fName').value=b.dataset.n;fillFrom(b.dataset.n,true);updateEstimate();};
+$('qtyChips').onclick=function(e){var b=e.target.closest('button');if(!b)return;qty=+b.dataset.q;renderQty();updateEstimate();};
 $('placeChips').innerHTML=PLACES.map(function(p){return '<button class="chip" data-p="'+p+'">'+p+'</button>';}).join('');
 $('placeChips').onclick=function(e){var b=e.target.closest('button');if(b)$('fPlace').value=b.dataset.p;};
-$('fName').addEventListener('change',function(){fillFrom(this.value.trim(),false);});
-$('cancelBtn').onclick=closeSheet;
-$('saveBtn').onclick=function(){
-  var name=$('fName').value.trim();
-  if(!name){alert('食べたものを入力してください');return;}
-  var rec={slot:formSlot,name:name,place:$('fPlace').value.trim(),shop:$('fShop').value.trim(),price:num($('fPrice').value),kcal:num($('fKcal').value)};
-  var d=day(cur,true);
-  if(editing){d.meals.forEach(function(m){if(m.id===editing){for(var k in rec)m[k]=rec[k];}});}
-  else{rec.id=uid();d.meals.push(rec);}
-  save();closeSheet();renderDay();
-};
-$('delBtn').onclick=function(){
-  if(!editing||!confirm('この記録を削除しますか？'))return;
-  var d=day(cur);d.meals=d.meals.filter(function(m){return m.id!==editing;});cleanup(cur);save();closeSheet();renderDay();
-};
+$('fName').addEventListener('input',updateEstimate);
+$('fName').addEventListener('change',function(){fillFrom(this.value.trim(),false);updateEstimate();});
+$('fKcal').addEventListener('input',function(){kcalAuto=this.value.trim()==='';if(kcalAuto)updateEstimate();else updateEstimate();});
+$('est').onclick=function(){kcalAuto=true;updateEstimate();};
+
+/* ---------- 飲み物フォーム ---------- */
+function renderDTypes(){
+  function chips(soft){return DRINKS.filter(function(d){return !!d.soft===soft;}).map(function(d){return '<button class="chip'+(d.n===dType?' on':'')+'" data-t="'+esc(d.n)+'">'+esc(d.n)+'</button>';}).join('');}
+  $('dTypesA').innerHTML=chips(false);$('dTypesS').innerHTML=chips(true);
+  $('dDetail').style.display=dType?'':'none';
+  var d=DMAP[dType];
+  $('dSizes').innerHTML=d?d.s.map(function(s){return '<button class="chip'+(num($('dMl').value)===s[0]?' on':'')+'" data-ml="'+s[0]+'">'+(s[1]?s[1]+' ':'')+s[0]+'ml</button>';}).join(''):'';
+  $('cupVal').textContent=cups;
+  renderCalc();
+}
+function pickType(n,ml,abv){
+  dType=n;var d=DMAP[n];
+  $('dMl').value=ml!=null?ml:d.s[0][0];$('dAbv').value=abv!=null?abv:d.a;
+  renderDTypes();
+}
+function dCalc(){
+  var d=DMAP[dType]||{a:0,k:30},ml=num($('dMl').value)||0,abv=num($('dAbv').value);if(abv==null)abv=d.a;
+  var total=ml*cups,alc=r1(total*abv/100*0.8);
+  var k100=Math.max(0,d.k+(abv-d.a)*0.8*7);
+  return {ml:ml,abv:abv,total:total,alc:alc,kcal:Math.round(total*k100/100)};
+}
+function renderCalc(){
+  if(!dType){$('dCalc').innerHTML='';return;}
+  var c=dCalc();
+  $('dCalc').innerHTML=(c.abv>0?'純アルコール <b>'+c.alc+'</b> g ・ ':'')+'<b>'+fmt(c.kcal)+'</b> kcal<br><span style="font-size:12px">合計 '+fmt(c.total)+' ml'+(c.abv>0?' ・ 1日の目安20gの '+Math.round(c.alc/20*100)+'%':'')+'</span>';
+}
+function renderDHist(){
+  var seen={},list=[];
+  live().filter(function(r){return r.type==='飲み物';}).sort(function(a,b){return (b.date+(b.c||0))<(a.date+(a.c||0))?-1:1;}).forEach(function(r){
+    var k=r.dtype+'|'+r.ml+'|'+r.abv;if(seen[k]||list.length>=6||!DMAP[r.dtype])return;seen[k]=1;list.push(r);});
+  $('dHist').innerHTML=list.length?list.map(function(r){return '<button class="chip hist" data-t="'+esc(r.dtype)+'" data-ml="'+r.ml+'" data-abv="'+r.abv+'">'+esc(r.dtype)+' '+r.ml+'ml</button>';}).join(''):'';
+}
+$('dHist').onclick=function(e){var b=e.target.closest('button');if(b)pickType(b.dataset.t,+b.dataset.ml,+b.dataset.abv);};
+$('dTypesA').onclick=$('dTypesS').onclick=function(e){var b=e.target.closest('button');if(b)pickType(b.dataset.t);};
+$('dSizes').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('dMl').value=b.dataset.ml;renderDTypes();};
+$('dMl').addEventListener('input',renderCalc);$('dAbv').addEventListener('input',renderCalc);
+$('cupMinus').onclick=function(){cups=Math.max(0.5,cups-(cups>1?1:0.5));$('cupVal').textContent=cups;renderCalc();};
+$('cupPlus').onclick=function(){cups=cups<1?1:cups+1;$('cupVal').textContent=cups;renderCalc();};
 
 /* ---------- グラフ ---------- */
-function drawChart(cv,start,end,pts,type,goal){
+function drawChart(cv,start,end,pts,type,ref,color){
   var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   cv.width=w*dpr;cv.height=h*dpr;var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   c.font='11px -apple-system,sans-serif';c.fillStyle='#999';
   if(!pts.length){c.textAlign='center';c.fillText('この期間のデータがありません',w/2,h/2);return;}
   var L=38,R=8,T=8,B=20,pw=w-L-R,ph=h-T-B,span=Math.max(1,dayDiff(start,end));
   function X(s){var i=dayDiff(start,s);return type==='bar'?L+(i+0.5)/(span+1)*pw:L+i/span*pw;}
-  var vals=pts.map(function(p){return p.v;});if(goal!=null)vals.push(goal);
+  var vals=pts.map(function(p){return p.v;});if(ref!=null)vals.push(ref);
   var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
-  if(type==='bar'){mn=0;mx=mx>0?mx*1.1:100;}else{var p=Math.max(0.5,(mx-mn)*0.15);mn-=p;mx+=p;}
+  if(type==='bar'){mn=0;mx=mx>0?mx*1.1:10;}else{var p=Math.max(0.5,(mx-mn)*0.15);mn-=p;mx+=p;}
   function Y(v){return T+ph-(v-mn)/(mx-mn)*ph;}
   c.strokeStyle='#eee5d9';c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
   for(var i=0;i<=4;i++){var v=mn+(mx-mn)*i/4,y=Math.round(Y(v))+0.5;c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText(type==='bar'?Math.round(v):v.toFixed(1),L-4,y);}
   c.textBaseline='top';
   [[start,'left'],[addDays(start,Math.round(span/2)),'center'],[end,'right']].forEach(function(a){c.textAlign=a[1];c.fillText(short(a[0]),a[1]==='left'?L:a[1]==='right'?w-R:X(a[0]),h-B+5);});
-  if(goal!=null){c.save();c.strokeStyle='#3f7d6e';c.setLineDash([4,4]);c.beginPath();c.moveTo(L,Y(goal));c.lineTo(w-R,Y(goal));c.stroke();c.restore();}
   if(type==='bar'){
-    var bw=Math.max(1.5,pw/(span+1)*0.7);c.fillStyle='#e7a07f';
+    var bw=Math.max(1.5,pw/(span+1)*0.7);c.fillStyle=color;
     pts.forEach(function(p){c.fillRect(X(p.d)-bw/2,Y(p.v),bw,Y(0)-Y(p.v));});
   }else{
-    c.strokeStyle='#c8552b';c.lineWidth=2;c.lineJoin='round';c.beginPath();
+    c.strokeStyle=color;c.lineWidth=2;c.lineJoin='round';c.beginPath();
     pts.forEach(function(p,i){if(i)c.lineTo(X(p.d),Y(p.v));else c.moveTo(X(p.d),Y(p.v));});c.stroke();
-    var r=pts.length>60?1.5:3;c.fillStyle='#c8552b';
-    pts.forEach(function(p){c.beginPath();c.arc(X(p.d),Y(p.v),r,0,Math.PI*2);c.fill();});
+    var rr=pts.length>60?1.5:3;c.fillStyle=color;
+    pts.forEach(function(p){c.beginPath();c.arc(X(p.d),Y(p.v),rr,0,Math.PI*2);c.fill();});
   }
+  if(ref!=null){c.save();c.strokeStyle='#3f7d6e';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(L,Y(ref));c.lineTo(w-R,Y(ref));c.stroke();c.restore();}
 }
 function renderGraph(){
-  var end=todayStr(),ks=sortedDates(),start=range?addDays(end,-(range-1)):(ks[0]&&ks[0]<end?ks[0]:addDays(end,-6));
-  var wp=[],kp=[];
-  ks.forEach(function(k){if(k<start||k>end)return;var d=db.days[k];
-    if(d.weight!=null)wp.push({d:k,v:d.weight});
-    var s=0,has=false;d.meals.forEach(function(m){if(m.kcal!=null){s+=m.kcal;has=true;}});if(has)kp.push({d:k,v:s});});
-  drawChart($('wChart'),start,end,wp,'line',db.goal);
-  drawChart($('kChart'),start,end,kp,'bar',null);
+  var end=todayStr(),recs=live(),first=end;
+  recs.forEach(function(r){if(r.date&&r.date<first)first=r.date;});
+  var start=range?addDays(end,-(range-1)):(first<end?first:addDays(end,-6));
+  var byD={};
+  recs.forEach(function(r){if(!r.date||r.date<start||r.date>end)return;var d=byD[r.date]||(byD[r.date]={k:0,hk:false,a:0,any:false});
+    if(r.type==='体重')d.w=r.weight;else{d.any=true;if(r.kcal!=null){d.k+=r.kcal;d.hk=true;}if(r.alc)d.a+=r.alc;}});
+  var ks=Object.keys(byD).sort(),wp=[],kp=[],ap=[],recDays=0,drinkDays=0,aSum=0;
+  ks.forEach(function(k){var d=byD[k];if(d.w!=null)wp.push({d:k,v:d.w});if(d.hk)kp.push({d:k,v:d.k});
+    if(d.any){recDays++;if(d.a>0){drinkDays++;aSum+=d.a;ap.push({d:k,v:r1(d.a)});}}});
+  var g=goal();
+  drawChart($('wChart'),start,end,wp,'line',g,'#c8552b');
+  drawChart($('kChart'),start,end,kp,'bar',null,'#e7a07f');
+  drawChart($('aChart'),start,end,ap.length?ap:(recDays?[{d:end,v:0}]:[]),'bar',20,'#9b7fc4');
   if(wp.length){var v=wp.map(function(p){return p.v;}),last=wp[wp.length-1];
-    $('wStats').innerHTML='<div>最新<br><b>'+last.v.toFixed(1)+'</b> kg</div><div>期間の変化<br><b>'+sign(last.v-wp[0].v)+'</b> kg</div><div>最小<br><b>'+Math.min.apply(null,v).toFixed(1)+'</b> kg</div><div>最大<br><b>'+Math.max.apply(null,v).toFixed(1)+'</b> kg</div>'+(db.goal!=null?'<div>目標まで<br><b>'+sign(db.goal-last.v)+'</b> kg</div>':'');
+    $('wStats').innerHTML='<div>最新<br><b>'+last.v.toFixed(1)+'</b> kg</div><div>期間の変化<br><b>'+sign(last.v-wp[0].v)+'</b> kg</div><div>最小<br><b>'+Math.min.apply(null,v).toFixed(1)+'</b> kg</div><div>最大<br><b>'+Math.max.apply(null,v).toFixed(1)+'</b> kg</div>'+(g!=null?'<div>目標まで<br><b>'+sign(g-last.v)+'</b> kg</div>':'');
   }else $('wStats').innerHTML='';
-  if(kp.length){var sum=0;kp.forEach(function(p){sum+=p.v;});$('kStats').innerHTML='<div>1日平均<br><b>'+fmt(sum/kp.length)+'</b> kcal</div><div>記録日数<br><b>'+kp.length+'</b> 日</div>';}
+  if(kp.length){var s=0;kp.forEach(function(p){s+=p.v;});$('kStats').innerHTML='<div>1日平均<br><b>'+fmt(s/kp.length)+'</b> kcal</div><div>記録日数<br><b>'+kp.length+'</b> 日</div>';}
   else $('kStats').innerHTML='';
+  $('aStats').innerHTML=recDays?'<div>飲んだ日<br><b>'+drinkDays+'</b> 日</div><div>休肝日<br><b>'+(recDays-drinkDays)+'</b> 日 <small>(記録日中)</small></div><div>飲んだ日の平均<br><b>'+(drinkDays?r1(aSum/drinkDays):0)+'</b> g</div><div>期間合計<br><b>'+r1(aSum)+'</b> g</div>':'';
 }
 $('rangeSeg').onclick=function(e){var b=e.target.closest('button');if(!b)return;range=+b.dataset.r;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});renderGraph();};
 window.addEventListener('resize',function(){if($('pGraph').classList.contains('on'))renderGraph();});
 
 /* ---------- 設定 ---------- */
+function renderSet(){
+  var c=db.cfg;
+  if(document.activeElement!==$('cfgUrl'))$('cfgUrl').value=c.url||'';
+  if(document.activeElement!==$('cfgToken'))$('cfgToken').value=c.token||'';
+  if(document.activeElement!==$('goal')){var g=goal();$('goal').value=g!=null?g:'';}
+  var r=live(),days={};r.forEach(function(x){if(x.date)days[x.date]=1;});
+  $('info').textContent='記録 '+Object.keys(days).length+'日分 / '+r.length+'件 ・ v'+VER;
+  updateStatus();
+}
+$('cfgSave').onclick=function(){
+  var u=$('cfgUrl').value.trim(),t=$('cfgToken').value.trim();
+  if(u&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)&&!confirm('URLが「https://script.google.com/…/exec」の形ではありません。このまま保存しますか？'))return;
+  if(u!==db.cfg.url)db.since=0;
+  db.cfg={url:u,token:t};save();syncErr=null;syncNow(true);
+};
+$('codeCopy').onclick=function(){
+  var c=db.cfg;if(!c.url||!c.token){alert('先にURLと合言葉を保存してください');return;}
+  var code='ML1:'+btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,t:c.token}))));
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(function(){alert('コピーしました。iPhoneに送って「貼り付けて設定」してください');},function(){prompt('このコードをコピーしてください',code);});
+  else prompt('このコードをコピーしてください',code);
+};
+$('codePaste').onclick=function(){
+  var s=prompt('連携コード（ML1:で始まる文字）を貼り付けてください');if(!s)return;
+  try{s=s.trim();if(s.indexOf('ML1:')!==0)throw 0;var o=JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));
+    db.cfg={url:o.u,token:o.t};db.since=0;save();renderSet();syncErr=null;syncNow(true);}
+  catch(e){alert('コードが正しくありません');}
+};
+$('syncState').onclick=function(){syncNow(true);};
 function shareOrDownload(text,filename,mime){
   var blob=new Blob([text],{type:mime});
   try{var file=new File([blob],filename,{type:mime});
@@ -345,59 +654,61 @@ function shareOrDownload(text,filename,mime){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.parentNode.removeChild(a);},2000);
 }
 function stamp(){return todayStr().replace(/-/g,'');}
-$('expJson').onclick=function(){shareOrDownload(JSON.stringify(db),'食事きろく_'+stamp()+'.json','application/json');};
+$('expJson').onclick=function(){var a=[];for(var k in db.recs)a.push(strip(db.recs[k]));shareOrDownload(JSON.stringify({app:'meal-log',v:2,recs:a}),'食事きろく_'+stamp()+'.json','application/json');};
 $('expCsv').onclick=function(){
   function q(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-  var rows=[['日付','区分','食べたもの','場所','店名','価格','カロリー','体重']];
-  sortedDates().forEach(function(k){var d=db.days[k];
-    if(!d.meals.length)rows.push([k,'','','','','','',d.weight]);
-    d.meals.forEach(function(m,i){rows.push([k,SLOTNAME[m.slot],m.name,m.place,m.shop,m.price,m.kcal,i===0?d.weight:'']);});});
+  var rows=[['日付','種別','区分','名前','場所','店名','価格','カロリー','量','容量ml','度数%','杯数','純アルコールg','体重kg']];
+  live().filter(function(r){return r.date;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.c||0)-(b.c||0);}).forEach(function(r){
+    rows.push([r.date,r.type,r.slot,r.name,r.place,r.shop,r.price,r.kcal,r.qty,r.ml,r.abv,r.cups,r.alc,r.weight]);});
   shareOrDownload('﻿'+rows.map(function(r){return r.map(q).join(',');}).join('\r\n'),'食事きろく_'+stamp()+'.csv','text/csv');
 };
 $('impBtn').onclick=function(){$('impFile').value='';$('impFile').click();};
 $('impFile').onchange=function(){
-  var f=this.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(){
-    var o;try{o=JSON.parse(r.result);}catch(e){alert('読み込めませんでした（JSONではありません）');return;}
-    if(!o||!o.days){alert('このアプリのバックアップではないようです');return;}
-    if(!confirm('バックアップを今のデータに統合します。よろしいですか？'))return;
-    Object.keys(o.days).forEach(function(k){var s=o.days[k],d=day(k,true);
-      if(s.weight!=null)d.weight=s.weight;
-      var ids={};d.meals.forEach(function(m){ids[m.id]=1;});
-      (s.meals||[]).forEach(function(m){if(!ids[m.id])d.meals.push(m);});cleanup(k);});
-    if(o.goal!=null&&db.goal==null)db.goal=o.goal;
-    save();renderAll();alert('読み込みました');
+  var f=this.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){
+    var o;try{o=JSON.parse(rd.result);}catch(e){alert('読み込めませんでした（JSONではありません）');return;}
+    var list=o&&o.recs?(Array.isArray(o.recs)?o.recs:Object.keys(o.recs).map(function(k){return o.recs[k];})):(o&&o.days?fromOld(o):null);
+    if(!list){alert('このアプリのバックアップではないようです');return;}
+    if(!confirm(list.length+'件を今のデータに統合します。よろしいですか？'))return;
+    mergeIn(db,list);save();renderAll();queueSync();alert('読み込みました');
   };
-  r.readAsText(f);
+  rd.readAsText(f);
 };
-$('goal').addEventListener('change',function(){db.goal=num(this.value);save();});
+$('goal').addEventListener('change',function(){var v=num(this.value),g=db.recs.goal;if(v==null){if(g&&!g.del)remove('goal');}else put({id:'goal',type:'設定',weight:v,c:g?g.c:0});});
 $('wipe').onclick=function(){
-  if(!confirm('すべての記録を削除します。元に戻せません。'))return;
-  if(!confirm('本当に削除しますか？（先にバックアップを書き出すのがおすすめです）'))return;
-  db={days:{},goal:null};save();renderAll();
+  var c=db.cfg,n=dirty().length;
+  if(c.url&&c.token){
+    if(!confirm('この端末の記録を消して、サーバーから取り直します。'+(n?'\n※未送信の'+n+'件は失われます。':'')))return;
+    db.recs={};db.since=0;save();renderAll();syncNow(true);
+  }else{
+    if(!confirm('すべての記録を削除します（サーバー未設定のため元に戻せません）。'))return;
+    if(!confirm('本当に削除しますか？'))return;
+    db.recs={};save();renderAll();
+  }
 };
-function renderSet(){
-  $('goal').value=db.goal!=null?db.goal:'';
-  var n=0;sortedDates().forEach(function(k){n+=db.days[k].meals.length;});
-  $('info').textContent='記録 '+sortedDates().length+'日分 / 食事 '+n+'件 ・ v'+VER;
-}
 
-/* ---------- タブ ---------- */
+/* ---------- タブ・起動 ---------- */
 document.querySelector('.tabs').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;
   [].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});
   ['pRec','pGraph','pSet'].forEach(function(p){$(p).classList.toggle('on',p===b.dataset.p);});
-  window.scrollTo(0,0);
-  if(b.dataset.p==='pGraph')renderGraph();
-  if(b.dataset.p==='pSet')renderSet();
-  if(b.dataset.p==='pRec')renderDay();
+  window.scrollTo(0,0);renderAll();
 };
-function renderAll(){renderDay();if($('pGraph').classList.contains('on'))renderGraph();renderSet();}
-/* 日付が変わってから開いたときは今日に戻す */
+function renderAll(){
+  if($('pRec').classList.contains('on'))renderDay();
+  if($('pGraph').classList.contains('on'))renderGraph();
+  if($('pSet').classList.contains('on'))renderSet();
+  updateStatus();
+}
 var lastToday=todayStr();
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&todayStr()!==lastToday){if(cur===lastToday)cur=todayStr();lastToday=todayStr();renderDay();}});
-
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  if(todayStr()!==lastToday){if(cur===lastToday)cur=todayStr();lastToday=todayStr();renderDay();}
+  syncNow(false);
+});
+window.addEventListener('online',function(){syncNow(false);});
 renderDay();
+syncNow(false);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){});}
 })();
 </script>
