@@ -44,7 +44,7 @@ main{padding:10px}
 .add{border:0;background:var(--accent);color:#fff;border-radius:16px;padding:6px 12px;font-size:14px}
 .add.dr{background:var(--drink)}
 .empty{color:#bbb;font-size:13px;margin:8px 0 0}
-.item{display:grid;grid-template-columns:1fr auto;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0 7px;margin-top:6px}
+.item{cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 0 7px;margin-top:6px}
 .iname{font-size:16px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ival{font-size:14px;color:var(--accent);font-weight:600;margin-left:6px;text-align:right}
 .ival.dr{color:var(--drink)}
@@ -93,6 +93,27 @@ h3{margin:0 0 8px;font-size:15px}
 .calc{background:#f1ecf7;color:var(--drink);border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px;line-height:1.6}
 .calc b{font-size:18px}
 #delBtn{margin-top:20px}
+.urlrow{display:flex}.urlrow input{flex:1;min-width:0}
+.mini{border:1px solid var(--accent2);color:var(--accent2);background:#fff;border-radius:8px;padding:0 12px;margin-left:6px;font-size:14px}
+.photos{display:flex;flex-wrap:wrap}
+.photos.busy{opacity:.4;pointer-events:none}
+.pcell{position:relative;width:88px;height:88px;margin:0 8px 8px 0;border-radius:10px;overflow:hidden;background:#e9e3d9}
+.pcell img{width:100%;height:100%;object-fit:cover;display:block}
+.padd{border:2px dashed #cfc5b6;background:#fff;color:var(--muted);font-size:24px;line-height:1.1}
+.padd small{font-size:11px}
+.pdel{position:absolute;top:3px;right:3px;width:26px;height:26px;border:0;border-radius:13px;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:26px;padding:0}
+.irow3{grid-column:1/3;display:flex;align-items:center;flex-wrap:wrap;margin-top:6px}
+.th{width:52px;height:52px;object-fit:cover;border-radius:8px;margin-right:6px;background:#e9e3d9;display:block}
+.th.missing{opacity:.35}
+.ilink{font-size:13px;color:var(--accent2);text-decoration:none;padding:6px 0}
+#viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:40;display:none}
+#viewer.open{display:block}
+#vImg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+#vMsg{position:absolute;top:45%;width:100%;text-align:center;color:#aaa;font-size:14px}
+#viewer button{position:absolute;border:0;background:rgba(0,0,0,.4);color:#fff;border-radius:22px;width:44px;height:44px;font-size:26px;line-height:44px;padding:0}
+#vClose{top:calc(env(safe-area-inset-top) + 10px);right:10px}
+#vPrev{left:8px;top:50%;margin-top:-22px}#vNext{right:8px;top:50%;margin-top:-22px}
+#vCount{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);width:100%;text-align:center;color:#ccc;font-size:13px}
 </style>
 </head>
 <body>
@@ -185,6 +206,7 @@ h3{margin:0 0 8px;font-size:15px}
       <div class="f"><label>場所</label><input id="fPlace" list="dlPlace" autocomplete="off" placeholder="例：自宅">
         <div class="chips" id="placeChips"></div></div>
       <div class="f"><label>店名</label><input id="fShop" list="dlShop" autocomplete="off" placeholder="例：〇〇食堂"></div>
+      <div id="extraSlotF"></div>
     </div>
     <div id="drinkForm">
       <div class="chips" id="dHist"></div>
@@ -204,17 +226,25 @@ h3{margin:0 0 8px;font-size:15px}
           <div class="f"><label>価格（円・合計）</label><input id="dPrice" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
         </div>
         <div class="f"><label>店名</label><input id="dShop" list="dlShop" autocomplete="off"></div>
+        <div id="extraSlotD"></div>
       </div>
+    </div>
+    <div id="extra">
+      <div class="f"><label>お店のURL</label><div class="urlrow"><input id="fUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><button class="mini" id="urlOpen">開く</button></div></div>
+      <div class="f"><span class="lbl">写真（最大3枚）</span><div class="photos" id="photoGrid"></div>
+        <input type="file" id="photoIn" accept="image/*" multiple style="display:none"></div>
     </div>
     <button class="btn danger" id="delBtn">この記録を削除</button>
   </div>
   <datalist id="dlName"></datalist><datalist id="dlPlace"></datalist><datalist id="dlShop"></datalist>
 </div>
 
+<div id="viewer"><img id="vImg" alt=""><div id="vMsg"></div><button id="vClose" aria-label="閉じる">×</button><button id="vPrev">‹</button><button id="vNext">›</button><div id="vCount"></div></div>
+
 <script>
 (function(){
 'use strict';
-var KEY='mealLog_v2',OLD='mealLog_v1',VER='2.0';
+var KEY='mealLog_v2',OLD='mealLog_v1',VER='2.1';
 var SLOTS=['朝','昼','夜','間食'];
 var PLACES=['自宅','職場','外食','テイクアウト','コンビニ'];
 var QTYS=[[0.5,'半分'],[0.8,'少なめ'],[1,'ふつう'],[1.5,'大盛り'],[2,'×2'],[3,'×3']];
@@ -274,6 +304,7 @@ var DRINKS=[
 var DMAP={};DRINKS.forEach(function(d){DMAP[d.n]=d;});
 
 var db=load(),cur=todayStr(),editing=null,mode='food',fSlot='朝',range=30,hist={},qty=1,kcalAuto=true,dType=null,cups=1;
+var formPhotos=[],thumbCache={},fetching={},vList=[],vIdx=0;
 var syncing=false,syncAgain=false,syncTimer=null,syncErr=null;
 
 function $(id){return document.getElementById(id);}
@@ -322,28 +353,45 @@ function goal(){var g=db.recs.goal;return g&&!g.del?g.weight:null;}
 function dirty(){var a=[];for(var k in db.recs)if(db.recs[k]._d)a.push(db.recs[k]);return a;}
 function strip(r){var o={};for(var k in r)if(k!=='_d')o[k]=r[k];return o;}
 function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(false);},1200);updateStatus();}
+function post(payload){
+  payload.token=db.cfg.token;
+  return fetch(db.cfg.url,{method:'POST',body:JSON.stringify(payload),redirect:'follow'})
+  .then(function(r){return r.text();})
+  .then(function(t){var res;try{res=JSON.parse(t);}catch(e){throw new Error('サーバーの応答を読めません（URLとデプロイ設定「アクセスできるユーザー：全員」を確認）');}
+    if(!res.ok)throw new Error(res.error||'サーバーエラー');return res;});
+}
+function unpend(id){db.pend=(db.pend||[]).filter(function(x){return x!==id;});save();}
+function uploadPending(){
+  var p=Promise.resolve();
+  (db.pend||[]).slice().forEach(function(id){
+    p=p.then(function(){return pGet(id);}).then(function(o){
+      if(!o){unpend(id);return;}
+      return post({action:'putPhoto',id:id,data:o.full.split(',')[1]}).then(function(){unpend(id);});
+    });
+  });
+  return p;
+}
 function syncNow(manual){
   var c=db.cfg;
   if(!c.url||!c.token){updateStatus();if(manual)alert('設定画面でサーバーURLと合言葉を入力してください');return;}
   if(syncing){syncAgain=true;return;}
   syncing=true;updateStatus();
-  var sent=dirty().map(strip);
-  fetch(c.url,{method:'POST',body:JSON.stringify({token:c.token,since:db.since||0,records:sent}),redirect:'follow'})
-  .then(function(r){return r.text();})
-  .then(function(t){
-    var res;try{res=JSON.parse(t);}catch(e){throw new Error('サーバーの応答を読めません（URLとデプロイ設定「アクセスできるユーザー：全員」を確認）');}
-    if(!res.ok)throw new Error(res.error||'サーバーエラー');
+  var photoErr=null,sent;
+  uploadPending().catch(function(e){photoErr=e;}).then(function(){
+    sent=dirty().map(strip);
+    return post({since:db.since||0,records:sent});
+  }).then(function(res){
     sent.forEach(function(s){var l=db.recs[s.id];if(l&&l.u===s.u)delete l._d;});
     (res.records||[]).forEach(function(r){r=norm(r);var l=db.recs[r.id];
       if(!l||r.u>l.u||(!l._d&&r.u>=l.u))db.recs[r.id]=r;});
-    db.since=res.now;db.lastSync=Date.now();syncErr=null;save();renderAll();
-    if(manual)alert('同期しました');
+    db.since=res.now;db.lastSync=Date.now();syncErr=photoErr?'写真の送信：'+(photoErr.message||photoErr):null;save();renderAll();
+    if(manual)alert(syncErr?'記録は同期しました（'+syncErr+'）':'同期しました');
   })
   .catch(function(e){syncErr=(e&&e.message)||String(e);if(manual)alert('同期できませんでした：'+syncErr);})
   .then(function(){syncing=false;updateStatus();if(syncAgain){syncAgain=false;syncNow(false);}});
 }
 function updateStatus(){
-  var el=$('syncState'),c=db.cfg,n=dirty().length,t;
+  var el=$('syncState'),c=db.cfg,n=dirty().length+(db.pend||[]).length,t;
   el.className='';
   if(!c.url||!c.token)t='';
   else if(syncing)t='☁ 同期中…';
@@ -355,6 +403,74 @@ function updateStatus(){
   if(s){var d=db.lastSync?new Date(db.lastSync):null;
     s.textContent=(!c.url||!c.token)?'未設定（この端末の中だけに保存中）':syncErr?'エラー：'+syncErr:(d?'最終同期 '+(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()):'まだ同期していません')+(n?' ・ 送信待ち'+n+'件':'');}
 }
+
+/* ---------- 写真（端末内IndexedDB＋Googleドライブ） ---------- */
+var pdb=null;
+function pOpen(){return new Promise(function(res,rej){if(pdb)return res(pdb);var r=indexedDB.open('mealLogPhotos',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id'});};
+  r.onsuccess=function(){pdb=r.result;res(pdb);};r.onerror=function(){rej(r.error);};});}
+function pGet(id){return pOpen().then(function(d){return new Promise(function(res,rej){var q=d.transaction('p').objectStore('p').get(id);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){rej(q.error);};});});}
+function pPut(o){return pOpen().then(function(d){return new Promise(function(res,rej){var t=d.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=function(){res(o);};t.onerror=function(){rej(t.error);};});});}
+function shrink(src,max,q){return new Promise(function(res,rej){var img=new Image();
+  img.onload=function(){var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));};
+  img.onerror=function(){rej(new Error('画像を読み込めません'));};img.src=src;});}
+function fromFile(f){var u=URL.createObjectURL(f);return shrink(u,1280,0.75).then(function(r){URL.revokeObjectURL(u);return r;},function(e){URL.revokeObjectURL(u);throw e;});}
+function fetchPhoto(id){
+  var c=db.cfg;if(!c.url||!c.token)return Promise.resolve(null);
+  if(fetching[id])return fetching[id];
+  fetching[id]=post({action:'getPhoto',id:id}).then(function(res){
+    var full='data:image/jpeg;base64,'+res.data;
+    return shrink(full,240,0.7).then(function(th){return pPut({id:id,full:full,thumb:th});});
+  }).catch(function(){return null;}).then(function(o){delete fetching[id];return o;});
+  return fetching[id];
+}
+function getPhoto(id){return pGet(id).catch(function(){return null;}).then(function(o){return o||fetchPhoto(id);});}
+function getThumb(id){if(thumbCache[id])return Promise.resolve(thumbCache[id]);return getPhoto(id).then(function(o){if(o){thumbCache[id]=o.thumb;return o.thumb;}return null;});}
+function loadThumbs(root){[].forEach.call(root.querySelectorAll('img[data-pid]'),function(img){
+  getThumb(img.dataset.pid).then(function(u){if(u){img.src=u;img.classList.remove('missing');}else img.classList.add('missing');});});}
+function photoList(r){return r&&r.photos?String(r.photos).split(',').filter(Boolean):[];}
+function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u;}
+/* ビューア */
+function openViewer(list,i){vList=list;vIdx=i||0;$('viewer').classList.add('open');showV();}
+function showV(){var id=vList[vIdx];$('vImg').removeAttribute('src');$('vMsg').textContent='読み込み中…';
+  $('vCount').textContent=vList.length>1?(vIdx+1)+' / '+vList.length:'';
+  $('vPrev').style.display=vIdx>0?'':'none';$('vNext').style.display=vIdx<vList.length-1?'':'none';
+  getPhoto(id).then(function(o){if(vList[vIdx]!==id)return;if(o){$('vImg').src=o.full;$('vMsg').textContent='';}else $('vMsg').textContent='写真を読み込めませんでした（撮影した端末で同期が済んでいない可能性があります）';});}
+function closeV(){$('viewer').classList.remove('open');}
+$('vClose').onclick=closeV;
+$('vPrev').onclick=function(e){e.stopPropagation();if(vIdx>0){vIdx--;showV();}};
+$('vNext').onclick=function(e){e.stopPropagation();if(vIdx<vList.length-1){vIdx++;showV();}};
+$('vImg').onclick=closeV;
+(function(){var sx=null;var v=$('viewer');
+  v.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  v.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+    if(dx<-60&&vIdx<vList.length-1){vIdx++;showV();}else if(dx>60&&vIdx>0){vIdx--;showV();}},{passive:true});})();
+/* フォームの写真欄 */
+function renderPhotoGrid(){
+  var h=formPhotos.map(function(id,i){return '<div class="pcell"><img data-pid="'+id+'" data-i="'+i+'" alt=""><button class="pdel" data-del="'+i+'">×</button></div>';}).join('');
+  if(formPhotos.length<3)h+='<button class="pcell padd">＋<br><small>写真</small></button>';
+  $('photoGrid').innerHTML=h;loadThumbs($('photoGrid'));
+}
+$('photoGrid').onclick=function(e){
+  var d=e.target.closest('[data-del]');
+  if(d){if(confirm('この写真を外しますか？')){formPhotos.splice(+d.dataset.del,1);renderPhotoGrid();}return;}
+  var v=e.target.closest('img[data-i]');if(v){openViewer(formPhotos.slice(),+v.dataset.i);return;}
+  if(e.target.closest('.padd')){$('photoIn').value='';$('photoIn').click();}
+};
+$('photoIn').onchange=function(){
+  var files=[].slice.call(this.files,0,3-formPhotos.length);if(!files.length)return;
+  var g=$('photoGrid');g.classList.add('busy');var p=Promise.resolve();
+  files.forEach(function(f){p=p.then(function(){return fromFile(f);}).then(function(full){
+    return shrink(full,240,0.7).then(function(th){var id='p'+uid();thumbCache[id]=th;
+      return pPut({id:id,full:full,thumb:th}).then(function(){formPhotos.push(id);});});});});
+  p.catch(function(e){alert('写真を追加できませんでした：'+((e&&e.message)||e));}).then(function(){g.classList.remove('busy');renderPhotoGrid();});
+};
+$('urlOpen').onclick=function(){var u=safeUrl($('fUrl').value);if(u)window.open(u,'_blank');};
+function urlFromShop(shop){if(!shop||$('fUrl').value.trim())return;var best=null;
+  live().forEach(function(r){if(r.shop===shop&&r.url&&(!best||(r.u||0)>(best.u||0)))best=r;});if(best)$('fUrl').value=best.url;}
+$('fShop').addEventListener('change',function(){urlFromShop(this.value.trim());});
+$('dShop').addEventListener('change',function(){urlFromShop(this.value.trim());});
 
 /* ---------- 記録画面 ---------- */
 function prevWeight(s){var best=null;live().forEach(function(r){if(r.type==='体重'&&r.date<s&&(!best||r.date>best.date))best=r;});return best;}
@@ -373,7 +489,10 @@ function renderDay(){
   function line(m,dr){
     var sub=dr?[drinkDesc(m),m.shop,m.place]:[m.qty&&m.qty!==1?'×'+m.qty:'',m.shop,m.place];
     var val=dr?(m.alc?r1(m.alc)+'g ・ ':'')+(m.kcal!=null?fmt(m.kcal)+'kcal':''):(m.kcal!=null?fmt(m.kcal)+' kcal':'');
-    return '<button class="item" data-id="'+esc(m.id)+'"><span class="iname">'+esc(m.name)+'</span><span class="ival'+(dr?' dr':'')+'">'+val+'</span><span class="isub">'+esc(sub.filter(Boolean).join(' ・ '))+'</span><span class="ival2">'+(m.price!=null?'¥'+fmt(m.price):'')+'</span></button>';
+    var ph=photoList(m),u=safeUrl(m.url),x='';
+    if(ph.length||u){x='<div class="irow3">'+ph.map(function(id,i){return '<img class="th" data-pid="'+esc(id)+'" data-pv="'+esc(ph.join(','))+'" data-i="'+i+'" alt="">';}).join('')+
+      (u?'<a class="ilink" href="'+esc(u)+'" target="_blank" rel="noopener">🔗 お店</a>':'')+'</div>';}
+    return '<div class="item" data-id="'+esc(m.id)+'"><span class="iname">'+esc(m.name)+'</span><span class="ival'+(dr?' dr':'')+'">'+val+'</span><span class="isub">'+esc(sub.filter(Boolean).join(' ・ '))+'</span><span class="ival2">'+(m.price!=null?'¥'+fmt(m.price):'')+'</span>'+x+'</div>';
   }
   SLOTS.forEach(function(sl){
     var items=all.filter(function(m){return m.type==='食事'&&m.slot===sl;}),sk=0;
@@ -389,7 +508,7 @@ function renderDay(){
   if(!drinks.length)html+='<p class="empty">お酒・飲み物の記録はありません</p>';
   drinks.forEach(function(m){html+=line(m,true);});
   html+='</section>';
-  $('slots').innerHTML=html;
+  $('slots').innerHTML=html;loadThumbs($('slots'));
   $('totalKcal').textContent=fmt(tk)||'0';
   $('totalYen').textContent=fmt(tp)||'0';
   $('totalAlc').textContent=ta?r1(ta):'0';
@@ -410,7 +529,9 @@ $('weight').addEventListener('change',saveWeight);
 $('weight').addEventListener('blur',saveWeight);
 $('weight').addEventListener('keydown',function(e){if(e.keyCode===13)this.blur();});
 $('slots').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;
+  if(e.target.closest('a'))return;
+  var th=e.target.closest('[data-pv]');if(th){openViewer(th.dataset.pv.split(','),+th.dataset.i);return;}
+  var b=e.target.closest('[data-slot],[data-drink],[data-id]');if(!b)return;
   if(b.dataset.slot)openSheet('food',b.dataset.slot,null);
   else if(b.dataset.drink)openSheet('drink',null,null);
   else if(b.dataset.id)openSheet(null,null,b.dataset.id);
@@ -452,6 +573,8 @@ function openSheet(m,slot,id){
     $('dPlace').value=r?(r.place||''):'';$('dShop').value=r?(r.shop||''):'';$('dPrice').value=r&&r.price!=null?r.price:'';
     renderDTypes();
   }
+  (m==='food'?$('extraSlotF'):$('extraSlotD')).appendChild($('extra'));
+  $('fUrl').value=r&&r.url?r.url:'';formPhotos=photoList(r);renderPhotoGrid();
   $('delBtn').style.display=id?'block':'none';
   $('sheetTitle').textContent=(m==='drink'?'飲み物':'食事')+(id?'を編集':'を追加')+'（'+short(cur)+'）';
   $('sheet').classList.add('open');$('sheet').scrollTop=0;
@@ -470,6 +593,9 @@ $('saveBtn').onclick=function(){
     rec={id:editing||uid(),type:'飲み物',date:cur,slot:'',name:dType,dtype:dType,ml:c.ml,abv:c.abv,cups:cups,alc:c.alc,kcal:c.kcal,place:$('dPlace').value.trim(),shop:$('dShop').value.trim(),price:num($('dPrice').value)};
   }
   rec.c=old?old.c:0;
+  rec.url=$('fUrl').value.trim();rec.photos=formPhotos.join(',');
+  var before=photoList(old);db.pend=db.pend||[];
+  formPhotos.forEach(function(id){if(before.indexOf(id)<0&&db.pend.indexOf(id)<0)db.pend.push(id);});
   put(rec);closeSheet();renderDay();
 };
 $('delBtn').onclick=function(){
@@ -657,9 +783,9 @@ function stamp(){return todayStr().replace(/-/g,'');}
 $('expJson').onclick=function(){var a=[];for(var k in db.recs)a.push(strip(db.recs[k]));shareOrDownload(JSON.stringify({app:'meal-log',v:2,recs:a}),'食事きろく_'+stamp()+'.json','application/json');};
 $('expCsv').onclick=function(){
   function q(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-  var rows=[['日付','種別','区分','名前','場所','店名','価格','カロリー','量','容量ml','度数%','杯数','純アルコールg','体重kg']];
+  var rows=[['日付','種別','区分','名前','場所','店名','価格','カロリー','量','容量ml','度数%','杯数','純アルコールg','体重kg','お店URL','写真枚数']];
   live().filter(function(r){return r.date;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.c||0)-(b.c||0);}).forEach(function(r){
-    rows.push([r.date,r.type,r.slot,r.name,r.place,r.shop,r.price,r.kcal,r.qty,r.ml,r.abv,r.cups,r.alc,r.weight]);});
+    rows.push([r.date,r.type,r.slot,r.name,r.place,r.shop,r.price,r.kcal,r.qty,r.ml,r.abv,r.cups,r.alc,r.weight,r.url,photoList(r).length||'']);});
   shareOrDownload('﻿'+rows.map(function(r){return r.map(q).join(',');}).join('\r\n'),'食事きろく_'+stamp()+'.csv','text/csv');
 };
 $('impBtn').onclick=function(){$('impFile').value='';$('impFile').click();};
